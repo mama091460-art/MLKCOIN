@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>MLK Wallet</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f0f0f;
+      color: white;
+      text-align: center;
+      padding: 30px;
+    }
+
+    .box {
+      background: #1e1e1e;
+      padding: 20px;
+      border-radius: 12px;
+      width: 320px;
+      margin: auto;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      width: 90%;
+      border-radius: 8px;
+      border: none;
+    }
+
+    button {
+      background: #00c853;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #00e676;
+    }
+
+    .log {
+      text-align: left;
+      margin-top: 10px;
+      font-size: 13px;
+      background: #111;
+      padding: 10px;
+      border-radius: 8px;
+      height: 120px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>💰 MLK Wallet</h2>
+
+  <p>رصيدك: <span id="balance"></span> MLK</p>
+
+  <input id="to" placeholder="اسم المستلم">
+  <input id="amount" type="number" placeholder="المبلغ">
+
+  <button onclick="send()">إرسال</button>
+
+  <p id="msg"></p>
+
+  <h4>📜 سجل العمليات</h4>
+  <div class="log" id="log"></div>
+</div>
+
+<script>
+let balance = 10000;
+
+// تحميل البيانات من المتصفح
+let savedBalance = localStorage.getItem("mlk_balance");
+let savedLog = localStorage.getItem("mlk_log");
+
+if (savedBalance !== null) {
+  balance = parseInt(savedBalance);
+}
+
+let log = savedLog ? JSON.parse(savedLog) : [];
+
+function updateUI() {
+  document.getElementById("balance").innerText = balance;
+
+  let logBox = document.getElementById("log");
+  logBox.innerHTML = "";
+
+  log.slice().reverse().forEach(item => {
+    logBox.innerHTML += "<div>• " + item + "</div>";
+  });
+}
+
+function send() {
+  let to = document.getElementById("to").value;
+  let amount = parseInt(document.getElementById("amount").value);
+
+  if (!to || !amount) {
+    document.getElementById("msg").innerText = "أدخل البيانات!";
+    return;
+  }
+
+  if (amount > balance) {
+    document.getElementById("msg").innerText = "رصيد غير كافي!";
+    return;
+  }
+
+  balance -= amount;
+
+  let record = "أرسلت " + amount + " MLK إلى " + to;
+
+  log.push(record);
+
+  localStorage.setItem("mlk_balance", balance);
+  localStorage.setItem("mlk_log", JSON.stringify(log));
+
+  document.getElementById("msg").innerText = "تم الإرسال ✔️";
+
+  updateUI();
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
